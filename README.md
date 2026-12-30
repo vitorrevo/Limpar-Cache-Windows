@@ -1,0 +1,1 @@
+# Limpar-Cache-Windows-10
