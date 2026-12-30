@@ -1,0 +1,391 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Otimizador de Windows</title>
+    <style>
+        :root {
+            --primary: #2563eb;
+            --secondary: #f9fafb;
+            --border: #e5e7eb;
+            --text: #111827;
+            --text-light: #6b7280;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background-color: var(--secondary);
+            color: var(--text);
+            line-height: 1.6;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+            background: white;
+            padding: 30px;
+            border-radius: 12px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.1);
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 30px;
+            padding: 20px 0;
+            border-bottom: 2px solid var(--border);
+            margin-bottom: 20px;
+        }
+
+        h1 {
+            color: var(--primary);
+            font-size: 28px;
+        }
+
+        .subtitle {
+            color: var(--text-light);
+            margin-top: 5px;
+        }
+
+        .tabs {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+            border-bottom: 2px solid var(--border);
+        }
+
+        .tab {
+            padding: 10px 20px;
+            background: none;
+            border: none;
+            cursor: pointer;
+            font-weight: 600;
+            color: var(--text-light);
+            transition: all 0.3s;
+        }
+
+        .tab.active {
+            color: var(--primary);
+            border-bottom: 2px solid var(--primary);
+        }
+
+        .section {
+            display: none;
+            animation: fadeIn 0.4s ease-in-out;
+        }
+
+        .section.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .optimization-options {
+            margin-bottom: 25px;
+        }
+
+        .option-title {
+            font-size: 18px;
+            font-weight: 600;
+            margin-bottom: 15px;
+            color: var(--text);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .option-title::before {
+            content: '📋';
+            font-size: 20px;
+        }
+
+        .options-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+            gap: 15px;
+        }
+
+        .option-card {
+            background: var(--secondary);
+            padding: 20px;
+            border-radius: 8px;
+            border: 1px solid var(--border);
+            cursor: pointer;
+            transition: all 0.3s;
+            text-align: center;
+        }
+
+        .option-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 5px 15px rgba(37,99,235,0.2);
+            border-color: var(--primary);
+        }
+
+        .option-title-sm {
+            font-size: 14px;
+            color: var(--text-light);
+            margin-bottom: 8px;
+        }
+
+        .option-desc {
+            font-size: 12px;
+            color: var(--text-light);
+            margin-top: 5px;
+        }
+
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 12px 24px;
+            background: var(--primary);
+            color: white;
+            border: none;
+            border-radius: 6px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .btn:hover {
+            background: #1d4ed8;
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(37,99,235,0.3);
+        }
+
+        .btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            transform: none !important;
+        }
+
+        .status-bar {
+            margin-top: 20px;
+            padding: 15px;
+            background: var(--secondary);
+            border-radius: 8px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .status-text {
+            font-size: 14px;
+            color: var(--text-light);
+        }
+
+        .progress-bar {
+            width: 200px;
+            height: 6px;
+            background: var(--border);
+            border-radius: 3px;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: var(--primary);
+            width: 0%;
+            transition: width 0.3s;
+        }
+
+        .file-path {
+            font-size: 12px;
+            color: var(--text-light);
+            margin-left: 5px;
+        }
+
+        .hidden {
+            display: none !important;
+        }
+
+        @media (max-width: 768px) {
+            .container {
+                padding: 20px;
+            }
+            
+            h1 {
+                font-size: 24px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>Otimizador de Windows</h1>
+            <p class="subtitle">Melhore o desempenho do seu sistema em segundos</p>
+        </header>
+
+        <form id="optimizationForm">
+            <!-- Navegação -->
+            <div class="tabs">
+                <button type="button" class="tab active" data-tab="dns-cache">Limpar Cache DNS</button>
+                <button type="button" class="tab" data-tab="browser-cache">Limpar Cache do Navegador</button>
+                <button type="button" class="tab" data-tab="windows-update">Atualizar Windows</button>
+                <button type="button" class="tab" data-tab="startup-apps">Apps de Início</button>
+            </div>
+
+            <!-- Seção: Limpar Cache DNS -->
+            <section id="dns-cache" class="section active">
+                <h2>Limpar Cache DNS</h2>
+                <p style="margin-bottom: 20px; color: var(--text-light);">Remova registros antigos do DNS para melhor performance.</p>
+                
+                <div class="optimization-options">
+                    <div class="option-title">Opções de Limpeza:</div>
+                    <div class="options-grid">
+                        <div class="option-card" onclick="selectOptimization('clean-dns')">
+                            <div class="option-title-sm">Limpar Cache DNS</div>
+                            <div class="option-desc">Remover registros antigos do DNS local</div>
+                        </div>
+                    </div>
+                </div>
+
+                <button type="button" class="btn" onclick="runOptimization('clean-dns')">
+                    Executar Limpeza DNS
+                </button>
+            </section>
+
+            <!-- Seção: Limpar Cache do Navegador -->
+            <section id="browser-cache" class="section">
+                <h2>Limpar Cache do Navegador</h2>
+                <p style="margin-bottom: 20px; color: var(--text-light);">Remova arquivos temporários dos navegadores.</p>
+                
+                <div class="optimization-options">
+                    <div class="option-title">Opções de Limpeza:</div>
+                    <div class="options-grid">
+                        <div class="option-card" onclick="selectOptimization('chrome')">
+                            <div class="option-title-sm">Chrome</div>
+                            <div class="option-desc">Limpar cache e cookies do Chrome</div>
+                        </div>
+                        <div class="option-card" onclick="selectOptimization('firefox')">
+                            <div class="option-title-sm">Firefox</div>
+                            <div class="option-desc">Limpar cache e cookies da Firefox</div>
+                        </div>
+                    </div>
+                </div>
+
+                <button type="button" class="btn" onclick="runOptimization('chrome')">
+                    Executar Limpeza Chrome
+                </button>
+            </section>
+
+            <!-- Seção: Atualizar Windows -->
+            <section id="windows-update" class="section">
+                <h2>Atualizar Windows</h2>
+                <p style="margin-bottom: 20px; color: var(--text-light);">Garanta que você tem a versão mais recente do sistema.</p>
+                
+                <div class="optimization-options">
+                    <div class="option-title">Opções de Atualização:</div>
+                    <div class="options-grid">
+                        <div class="option-card" onclick="selectOptimization('windows-update')">
+                            <div class="option-title-sm">Atualizar Sistema</div>
+                            <div class="option-desc">Verificar e instalar atualizações disponíveis</div>
+                        </div>
+                    </div>
+                </div>
+
+                <button type="button" class="btn" onclick="runOptimization('windows-update')">
+                    Verificar Atualizações
+                </button>
+            </section>
+
+            <!-- Seção: Apps de Início -->
+            <section id="startup-apps" class="section">
+                <h2>Apps de Início</h2>
+                <p style="margin-bottom: 20px; color: var(--text-light);">Remova aplicativos desnecessários do menu de inícios.</p>
+                
+                <div class="optimization-options">
+                    <div class="option-title">Opções de Limpeza:</div>
+                    <div class="options-grid">
+                        <div class="option-card" onclick="selectOptimization('startup-apps')">
+                            <div class="option-title-sm">Limpar Inícios</div>
+                            <div class="option-desc">Remova aplicativos do menu de inícios</div>
+                        </div>
+                    </div>
+                </div>
+
+                <button type="button" class="btn" onclick="runOptimization('startup-apps')">
+                    Limpar Inícios
+                </button>
+            </section>
+        </form>
+    </div>
+
+    <!-- Scripts -->
+    <script>
+        // Navegação entre abas
+        document.querySelectorAll('.tab').forEach(tab => {
+            tab.addEventListener('click', () => {
+                const tabName = tab.getAttribute('data-tab');
+                
+                // Atualizar botões ativos
+                document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+                tab.classList.add('active');
+                
+                // Mostrar seção correspondente
+                document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+                document.getElementById(tabName).classList.add('active');
+            });
+        });
+
+        // Selecionar otimização: o botão da aba passa a usar a opção clicada
+        const escolhas = { 'chrome': 'Executar Limpeza Chrome', 'firefox': 'Executar Limpeza Firefox' };
+
+        function selectOptimization(opt) {
+            const section = document.querySelector('.section.active');
+            section.querySelectorAll('.option-card').forEach(card => {
+                const marcado = card.getAttribute('onclick').includes("'" + opt + "'");
+                card.style.borderColor = marcado ? 'var(--primary)' : '';
+                card.style.borderWidth = marcado ? '2px' : '';
+            });
+            if (escolhas[opt]) {
+                const btn = section.querySelector('.btn');
+                btn.textContent = escolhas[opt];
+                btn.setAttribute('onclick', "runOptimization('" + opt + "')");
+            }
+        }
+
+        // Baixar o .bat (o navegador não pode executá-lo) e avisar o usuário
+        const arquivos = {
+            'clean-dns': 'clean.dns.bat',
+            'chrome': 'chrome.bat',
+            'firefox': 'firefox.bat',
+            'windows-update': 'windows.update.bat',
+            'startup-apps': 'startup.apps.bat'
+        };
+
+        function runOptimization(opt) {
+            const link = document.createElement('a');
+            link.href = arquivos[opt];
+            link.download = arquivos[opt];
+            document.body.appendChild(link);
+            link.click();
+            link.remove();
+
+            const section = document.querySelector('.section.active');
+            let aviso = section.querySelector('.aviso');
+            if (!aviso) {
+                aviso = document.createElement('p');
+                aviso.className = 'aviso status-text';
+                aviso.setAttribute('role', 'status');
+                aviso.style.marginTop = '15px';
+                section.appendChild(aviso);
+            }
+            aviso.textContent = 'Nada foi executado ainda. Dê duplo clique em ' + arquivos[opt] +
+                ' (na pasta deste HTML ou em Downloads) para executar.';
+        }
+    </script>
+</body>
+</html>
